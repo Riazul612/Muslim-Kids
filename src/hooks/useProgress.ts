@@ -45,7 +45,8 @@ export function createInitialProgress(): ProgressState {
     settings: {
       languageMode: 'trilingual',
       fontScale: 'normal',
-      audioSpeed: 0.9,
+      audioSpeed: 0.72,
+      selectedArabicVoiceURI: '',
       soundEffects: true,
       dailyGoalMinutes: 15,
       enabledModules: {

@@ -43,6 +43,7 @@ export interface AppSettings {
   languageMode: LanguageMode;
   fontScale: FontScale;
   audioSpeed: number;
+  selectedArabicVoiceURI?: string;
   soundEffects: boolean;
   dailyGoalMinutes: number;
   enabledModules: Record<LearnableModuleKey, boolean>;

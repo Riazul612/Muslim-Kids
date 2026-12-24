@@ -23,7 +23,7 @@ export const DAILY_DUAS: DailyDua[] = [
     pronunciationBn: 'আলহামদু লিল্লাহিল্লাযী আত‘আমানী হাযা ওয়া রাযাক্বানীহি মিন গাইরি হাওলিন মিন্নী ওয়ালা কুউওয়াহ',
     meaningEn: 'All praise is for Allah who fed me this and provided it for me without any might or power from myself.',
     meaningBn: 'সমস্ত প্রশংসা আল্লাহর, যিনি আমাকে এটি খাইয়েছেন এবং আমার কোনো শক্তি ও সামর্থ্য ছাড়াই তা দান করেছেন।',
-    source: 'Sunan Abi Dawud 4023',
+    source: 'Jami‘ at-Tirmidhi 3458 · Sunan Abi Dawud 4023',
   },
   {
     id: 'before-sleeping',

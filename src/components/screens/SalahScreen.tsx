@@ -205,7 +205,11 @@ export const SalahScreen: React.FC<SalahScreenProps> = ({
                         onClick={() => {
                           setSpeakingId(step.id);
                           speakText(step.arabic!, 'ar-SA', state.settings.audioSpeed, () =>
-                            setSpeakingId(null)
+                            setSpeakingId(null),
+                            {
+                              role: 'arabic-male',
+                              preferredVoiceURI: state.settings.selectedArabicVoiceURI,
+                            }
                           );
                         }}
                         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl cursor-pointer ${

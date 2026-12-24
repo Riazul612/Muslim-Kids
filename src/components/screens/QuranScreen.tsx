@@ -68,7 +68,7 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
     playAyahAudio(
       ayah.globalAyah,
       ayah.arabic,
-      state.settings.audioSpeed,
+      Math.max(0.78, Math.min(0.95, state.settings.audioSpeed + 0.14)),
       () => setPlayingAyah(ayah.numberInSurah),
       () => {
         if (index + 1 < surah.ayahs.length) {
@@ -77,7 +77,8 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
           setIsPlayingAll(false);
           setPlayingAyah(null);
         }
-      }
+      },
+      { preferredVoiceURI: state.settings.selectedArabicVoiceURI }
     );
   };
 
@@ -93,9 +94,10 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
     playAyahAudio(
       ayah.globalAyah,
       ayah.arabic,
-      state.settings.audioSpeed,
+      Math.max(0.78, Math.min(0.95, state.settings.audioSpeed + 0.14)),
       () => setPlayingAyah(ayahNumber),
-      () => setPlayingAyah(null)
+      () => setPlayingAyah(null),
+      { preferredVoiceURI: state.settings.selectedArabicVoiceURI }
     );
   };
 
@@ -235,7 +237,7 @@ export const QuranScreen: React.FC<QuranScreenProps> = ({
         </div>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#EFE9DA] text-xs text-[#4C665B]">
-          <span>Recitation by Mishary Rashid Alafasy (with offline speech backup)</span>
+          <span>Recitation: Sheikh Mishary Rashid Alafasy (Male Qari) · Verified via api.alquran.cloud & cdn.islamic.network</span>
           <div className="flex items-center gap-2">
             {isDownloaded ? (
               <button

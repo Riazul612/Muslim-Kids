@@ -16,6 +16,7 @@ export const AlphabetScreen: React.FC<AlphabetScreenProps> = ({
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [activeHarakat, setActiveHarakat] = useState<'letter' | 'fatha' | 'kasra' | 'damma'>('letter');
   const [speakingKey, setSpeakingKey] = useState<string | null>(null);
+  const [noMaleVoiceNotice, setNoMaleVoiceNotice] = useState(false);
 
   const current = ARABIC_ALPHABET[selectedIndex];
   const isLearned = state.learnedLetters.includes(current.id);
@@ -50,8 +51,17 @@ export const AlphabetScreen: React.FC<AlphabetScreenProps> = ({
       : current.nameBn;
 
   const handlePlay = (text: string, key: string) => {
+    setNoMaleVoiceNotice(false);
     setSpeakingKey(key);
-    speakText(text, 'ar-SA', state.settings.audioSpeed, () => setSpeakingKey(null));
+    const gentleLetterRate = Math.min(0.7, state.settings.audioSpeed);
+    speakText(text, 'ar-SA', gentleLetterRate, () => setSpeakingKey(null), {
+      role: 'arabic-male',
+      preferredVoiceURI: state.settings.selectedArabicVoiceURI,
+      onNoMaleVoice: () => {
+        setSpeakingKey(null);
+        setNoMaleVoiceNotice(true);
+      },
+    });
   };
 
   const handleMarkLearned = () => {
@@ -124,8 +134,14 @@ export const AlphabetScreen: React.FC<AlphabetScreenProps> = ({
                 }`}
               >
                 <Volume2 className="h-4 w-4" />
-                {speakingKey === 'main' ? 'Speaking…' : 'Listen Sound'}
+                {speakingKey === 'main' ? 'Speaking slowly…' : 'Listen (Male Voice)'}
               </button>
+
+              {noMaleVoiceNotice && (
+                <p className="mt-3 max-w-xs text-xs font-medium leading-relaxed text-[#7A530B] bg-[#FDF4DE] border border-[#EAD59D] rounded-xl px-3 py-2">
+                  মেয়েদের কণ্ঠ বন্ধ রাখা হয়েছে। পুরুষের আরবি কণ্ঠ শুনতে Settings বা ফোনের Text-to-Speech সেটিংস থেকে Arabic Male voice সিলেক্ট করুন।
+                </p>
+              )}
             </div>
 
             {/* Harakat selector buttons */}

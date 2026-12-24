@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Star, Volume2 } from 'lucide-react';
 import { DAILY_DUAS } from '../../data/dailyDuas';
-import { ProgressState } from '../../types';
-import { playChime, speakText } from '../../utils/audio';
+import { DailyDua, ProgressState } from '../../types';
+import { playChime, SequenceItem, speakSequence, speakText, stopAllAudio } from '../../utils/audio';
 
 interface DuasScreenProps {
   state: ProgressState;
@@ -16,12 +16,89 @@ export const DuasScreen: React.FC<DuasScreenProps> = ({
   const categories = ['All', 'Meals', 'Daily', 'Family', 'Study', 'Home', 'Mosque'];
   const [filter, setFilter] = useState('All');
   const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [noMaleVoiceId, setNoMaleVoiceId] = useState<string | null>(null);
 
   const showBn = state.settings.languageMode !== 'en-ar';
   const showEn = state.settings.languageMode !== 'bn-ar';
 
   const visible =
     filter === 'All' ? DAILY_DUAS : DAILY_DUAS.filter((d) => d.category === filter);
+
+  const handlePlayFullDua = (dua: DailyDua) => {
+    if (speakingId === dua.id) {
+      stopAllAudio();
+      setSpeakingId(null);
+      return;
+    }
+    setNoMaleVoiceId(null);
+    setSpeakingId(dua.id);
+
+    const items: SequenceItem[] = [];
+    // Speak Dua name gently in Bengali and English first, then the Arabic Dua in a slow calm male voice
+    if (showBn) {
+      items.push({
+        text: dua.titleBn,
+        lang: 'bn-BD',
+        role: 'general',
+        rate: Math.min(0.8, state.settings.audioSpeed + 0.05),
+        pauseAfterMs: 420,
+      });
+    }
+    if (showEn) {
+      items.push({
+        text: dua.titleEn,
+        lang: 'en-US',
+        role: 'general',
+        rate: Math.min(0.8, state.settings.audioSpeed + 0.04),
+        pauseAfterMs: 520,
+      });
+    }
+    items.push({
+      text: dua.arabic,
+      lang: 'ar-SA',
+      role: 'arabic-male',
+      rate: Math.min(0.72, state.settings.audioSpeed),
+    });
+
+    speakSequence(items, state.settings.audioSpeed, () => setSpeakingId(null), {
+      preferredVoiceURI: state.settings.selectedArabicVoiceURI,
+      onNoMaleVoice: () => setNoMaleVoiceId(dua.id),
+    });
+  };
+
+  const handlePlayDuaNameOnly = (dua: DailyDua) => {
+    setNoMaleVoiceId(null);
+    setSpeakingId(`title-${dua.id}`);
+    const items: SequenceItem[] = [];
+    if (showBn) {
+      items.push({
+        text: dua.titleBn,
+        lang: 'bn-BD',
+        role: 'general',
+        rate: Math.min(0.8, state.settings.audioSpeed + 0.04),
+        pauseAfterMs: 420,
+      });
+    }
+    if (showEn) {
+      items.push({
+        text: dua.titleEn,
+        lang: 'en-US',
+        role: 'general',
+        rate: Math.min(0.8, state.settings.audioSpeed + 0.04),
+      });
+    }
+    speakSequence(items, state.settings.audioSpeed, () => setSpeakingId(null));
+  };
+
+  const handlePlayArabicOnly = (dua: DailyDua) => {
+    setNoMaleVoiceId(null);
+    setSpeakingId(`ar-${dua.id}`);
+    speakText(dua.arabic, 'ar-SA', Math.min(0.72, state.settings.audioSpeed), () => setSpeakingId(null), {
+      role: 'arabic-male',
+      preferredVoiceURI: state.settings.selectedArabicVoiceURI,
+      onNoMaleVoice: () => setNoMaleVoiceId(dua.id),
+    });
+  };
 
   return (
     <div className="space-y-6 animate-gentle-pop">
@@ -31,7 +108,7 @@ export const DuasScreen: React.FC<DuasScreenProps> = ({
             Daily Islamic Duas
           </h1>
           <p className="text-sm text-[#4C665B]">
-            Authentic daily prayers with full Harakat, Bengali pronunciation, and verified sources
+            Hear every Dua name calmly in Bengali & English followed by slow male Arabic recitation
           </p>
         </div>
         <span className="text-sm font-semibold tabular-nums text-[#0F6B4B]">
@@ -60,7 +137,9 @@ export const DuasScreen: React.FC<DuasScreenProps> = ({
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {visible.map((dua) => {
           const practiced = state.learnedDuas.includes(dua.id);
-          const isSpeaking = speakingId === dua.id;
+          const isSpeakingAll = speakingId === dua.id;
+          const isSpeakingTitle = speakingId === `title-${dua.id}`;
+          const isSpeakingAr = speakingId === `ar-${dua.id}`;
           return (
             <article
               key={dua.id}
@@ -83,22 +162,52 @@ export const DuasScreen: React.FC<DuasScreenProps> = ({
                   </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      setSpeakingId(dua.id);
-                      speakText(dua.arabic, 'ar-SA', state.settings.audioSpeed, () =>
-                        setSpeakingId(null)
-                      );
-                    }}
-                    className={`flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-2xl transition cursor-pointer ${
-                      isSpeaking
+                    onClick={() => handlePlayFullDua(dua)}
+                    className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-2xl px-3.5 text-xs font-bold transition cursor-pointer ${
+                      isSpeakingAll
+                        ? 'bg-[#D99B26] text-white'
+                        : 'bg-[#0F6B4B] text-white hover:bg-[#0B5239]'
+                    }`}
+                    aria-label={`Play name and Arabic dua for ${dua.titleEn}`}
+                  >
+                    <Volume2 className="h-4 w-4" />
+                    {isSpeakingAll ? 'Stop' : 'Listen All'}
+                  </button>
+                </div>
+
+                {/* Quick Audio Row: Dua Name (BN+EN) vs Arabic Only */}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handlePlayDuaNameOnly(dua)}
+                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition cursor-pointer ${
+                      isSpeakingTitle
+                        ? 'bg-[#D99B26] text-white'
+                        : 'bg-[#FDF4DE] text-[#7A530B] border border-[#EAD59D] hover:bg-[#F7E7BD]'
+                    }`}
+                  >
+                    <Volume2 className="h-3.5 w-3.5" />
+                    Dua Name (বাংলা/EN)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handlePlayArabicOnly(dua)}
+                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition cursor-pointer ${
+                      isSpeakingAr
                         ? 'bg-[#D99B26] text-white'
                         : 'bg-[#E8F4EE] text-[#0F6B4B] hover:bg-[#D4ECDF]'
                     }`}
-                    aria-label={`Listen to ${dua.titleEn}`}
                   >
-                    <Volume2 className="h-5 w-5" />
+                    <Volume2 className="h-3.5 w-3.5" />
+                    Arabic (Male Voice)
                   </button>
                 </div>
+
+                {noMaleVoiceId === dua.id && (
+                  <p className="mt-2.5 rounded-xl bg-[#FDF4DE] border border-[#EAD59D] px-3 py-2 text-xs font-medium text-[#7A530B]">
+                    মেয়েদের কণ্ঠ বন্ধ রাখা হয়েছে। পুরুষের আরবি কণ্ঠের জন্য Settings থেকে Arabic Male voice বেছে নিন।
+                  </p>
+                )}
 
                 <div className="mt-4 rounded-2xl bg-[#FBF8F1] p-4 border border-[#EFE9DA]">
                   <p className="arabic-display-md text-right text-[#0F6B4B]">

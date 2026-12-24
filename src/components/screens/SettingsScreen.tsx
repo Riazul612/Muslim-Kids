@@ -1,8 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Download, ShieldCheck, Volume2 } from 'lucide-react';
 import { QURAN_SURAHS } from '../../data/quranSurahs';
 import { FontScale, LanguageMode, ProgressState } from '../../types';
-import { cacheSurahOffline, playChime, speakText } from '../../utils/audio';
+import {
+  cacheSurahOffline,
+  getSafeMaleArabicVoices,
+  playChime,
+  speakText,
+} from '../../utils/audio';
 import { PWAInstallButton } from '../PWAInstallButton';
 
 interface SettingsScreenProps {
@@ -18,6 +23,21 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 }) => {
   const [cachingAll, setCachingAll] = useState(false);
   const [cacheMessage, setCacheMessage] = useState<string | null>(null);
+  const [maleVoices, setMaleVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [voiceWarning, setVoiceWarning] = useState(false);
+
+  useEffect(() => {
+    const loadVoices = () => {
+      setMaleVoices(getSafeMaleArabicVoices());
+    };
+    loadVoices();
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.addEventListener('voiceschanged', loadVoices);
+      return () => {
+        window.speechSynthesis.removeEventListener('voiceschanged', loadVoices);
+      };
+    }
+  }, []);
 
   const handleDownloadAll = async () => {
     setCachingAll(true);
@@ -35,7 +55,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       setCacheMessage(`Saved audio for ${savedCount} of ${QURAN_SURAHS.length} Surahs offline.`);
       playChime('star', state.settings.soundEffects);
     } else {
-      setCacheMessage('All lesson texts work offline automatically. Connect to internet to cache Quran recitation audio.');
+      setCacheMessage(
+        'All lesson texts work offline automatically. Connect to internet to cache Quran recitation audio.'
+      );
     }
   };
 
@@ -46,7 +68,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           Settings
         </h1>
         <p className="text-sm text-[#4C665B]">
-          Customize languages, font size, audio speed, and offline Android installation
+          Customize languages, font size, male Arabic voice, calm reading speed, and offline installation
         </p>
       </div>
 
@@ -108,33 +130,89 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           </div>
         </div>
 
-        <div className="pt-4 border-t border-[#F4EFE3]">
-          <div className="flex items-center justify-between mb-1.5">
-            <label htmlFor="audio-speed" className="text-sm font-bold text-[#163026]">
-              Audio Reading Speed
-            </label>
-            <span className="font-display text-sm font-bold tabular-nums text-[#0F6B4B]">
+        <div className="pt-4 border-t border-[#F4EFE3] space-y-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <label htmlFor="audio-speed" className="text-sm font-bold text-[#163026]">
+                Calm Reading Speed (আস্তে ও স্পষ্ট)
+              </label>
+              <p className="text-xs text-[#4C665B]">
+                Arabic alphabet & Duas strictly use a slow, gentle male voice. Stories allow warm storytelling narration.
+              </p>
+            </div>
+            <span className="font-display text-sm font-bold tabular-nums text-[#0F6B4B] shrink-0 ml-3">
               {state.settings.audioSpeed.toFixed(2)}×
             </span>
           </div>
           <input
             id="audio-speed"
             type="range"
-            min={0.7}
-            max={1.15}
+            min={0.55}
+            max={1.0}
             step={0.05}
-            value={state.settings.audioSpeed}
+            value={Math.min(1.0, Math.max(0.55, state.settings.audioSpeed))}
             onChange={(e) => onUpdateSettings({ audioSpeed: Number(e.target.value) })}
             className="w-full accent-[#0F6B4B] cursor-pointer"
           />
+          <div className="flex justify-between text-[11px] font-medium text-[#6B7E75]">
+            <span>Very Slow (0.55×)</span>
+            <span>Gentle (0.72×)</span>
+            <span>Clear (1.00×)</span>
+          </div>
+
+          {maleVoices.length > 0 && (
+            <div className="pt-2">
+              <label
+                htmlFor="arabic-male-voice"
+                className="block text-xs font-bold text-[#163026] mb-1.5"
+              >
+                Arabic Male Voice (পুরুষ কণ্ঠ নির্বাচন)
+              </label>
+              <select
+                id="arabic-male-voice"
+                value={state.settings.selectedArabicVoiceURI || ''}
+                onChange={(e) =>
+                  onUpdateSettings({ selectedArabicVoiceURI: e.target.value })
+                }
+                className="w-full min-h-[44px] rounded-xl border border-[#E6DEC9] bg-[#FBF8F1] px-3 text-sm font-medium text-[#163026] focus:border-[#0F6B4B] focus:outline-none"
+              >
+                <option value="">Auto — Best Male Arabic Voice</option>
+                {maleVoices.map((v) => (
+                  <option key={v.voiceURI} value={v.voiceURI}>
+                    {v.name} ({v.lang})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           <button
             type="button"
-            onClick={() => speakText('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', 'ar-SA', state.settings.audioSpeed)}
-            className="mt-3 inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#E8F4EE] px-4 text-xs font-bold text-[#0F6B4B] hover:bg-[#D4ECDF] cursor-pointer"
+            onClick={() => {
+              setVoiceWarning(false);
+              speakText(
+                'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+                'ar-SA',
+                Math.min(0.72, state.settings.audioSpeed),
+                undefined,
+                {
+                  role: 'arabic-male',
+                  preferredVoiceURI: state.settings.selectedArabicVoiceURI,
+                  onNoMaleVoice: () => setVoiceWarning(true),
+                }
+              );
+            }}
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#E8F4EE] px-4 text-xs font-bold text-[#0F6B4B] hover:bg-[#D4ECDF] cursor-pointer"
           >
             <Volume2 className="h-4 w-4" />
-            Test Arabic Voice
+            Test Slow Male Arabic Voice
           </button>
+
+          {voiceWarning && (
+            <p className="rounded-xl bg-[#FDF4DE] border border-[#EAD59D] px-3.5 py-2.5 text-xs font-medium text-[#7A530B]">
+              এই ডিভাইসে শুধু মেয়েদের আরবি ভয়েস ইনস্টল করা আছে, তাই সেটি বন্ধ রাখা হয়েছে। আপনার ফোনের Settings → System → Text-to-Speech থেকে Arabic Male Voice ডাউনলোড করে নিলে পুরুষের সুললিত কণ্ঠ শোনা যাবে।
+            </p>
+          )}
         </div>
 
         <div className="flex items-center justify-between pt-4 border-t border-[#F4EFE3]">
@@ -178,7 +256,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#D8CCB0] bg-white px-4 text-sm font-semibold text-[#163026] hover:bg-[#FBF8F1] disabled:opacity-60 cursor-pointer"
           >
             <Download className="h-4 w-4 text-[#0F6B4B]" />
-            {cachingAll ? 'Downloading Surahs…' : `Save All Surahs Offline (${state.downloadedSurahs.length}/${QURAN_SURAHS.length})`}
+            {cachingAll
+              ? 'Downloading Surahs…'
+              : `Save All Surahs Offline (${state.downloadedSurahs.length}/${QURAN_SURAHS.length})`}
           </button>
         </div>
         {cacheMessage && (
@@ -189,16 +269,25 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         )}
       </section>
 
-      {/* About & Accuracy Note */}
-      <section className="surface-card rounded-3xl p-6">
+      {/* Verified Authentic Islamic Sources */}
+      <section className="surface-card rounded-3xl p-6 space-y-3">
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#0F6B4B]" />
-          <div className="text-sm text-[#2D473D] space-y-1.5">
+          <div className="space-y-2 text-xs leading-relaxed text-[#4C665B]">
             <h2 className="font-display text-base font-bold text-[#163026]">
-              Little Muslim — Learn Islam with Joy
+              Authentic Islamic Sources & Verification
             </h2>
-            <p className="text-xs leading-relaxed text-[#4C665B]">
-              Designed for children aged 3–12 with authentic Quranic verses (with full diacritics), verified daily duas citing Sahih al-Bukhari, Sahih Muslim, and Sunan Abi Dawud, and respectful Islamic storytelling. No ads, no external social links, and no personal data sent to any server.
+            <p>
+              <strong className="text-[#163026]">Quran Text & Recitation Audio:</strong> Verified against <span className="font-semibold text-[#0F6B4B]">api.alquran.cloud</span> and <span className="font-semibold text-[#0F6B4B]">Quran.com</span>. Audio recitation by <strong className="text-[#163026]">Sheikh Mishary Rashid Alafasy</strong> (Male Qari) via <span className="font-semibold text-[#0F6B4B]">cdn.islamic.network</span>.
+            </p>
+            <p>
+              <strong className="text-[#163026]">Daily Duas & Manners Hadith References:</strong> Cross-checked with <span className="font-semibold text-[#0F6B4B]">Sunnah.com</span> — Sahih al-Bukhari (5376, 6224, 6312, 6324), Sahih Muslim (54, 223, 713, 2607), Jami‘ at-Tirmidhi (3458), and Sunan Abi Dawud (4023, 5095).
+            </p>
+            <p>
+              <strong className="text-[#163026]">Voice Policy:</strong> Arabic alphabet, Duas, Quran fallback, Salah recitations, and vocabulary strictly block female voices and speak slowly and gently in a male voice. Stories allow warm storytelling narration.
+            </p>
+            <p>
+              No advertisements, no external social media links, no chat, and no personal data sent to any server.
             </p>
           </div>
         </div>

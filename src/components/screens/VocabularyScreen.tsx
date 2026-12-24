@@ -111,7 +111,11 @@ export const VocabularyScreen: React.FC<VocabularyScreenProps> = ({
                       onClick={() => {
                         setSpeakingId(word.id);
                         speakText(word.arabic, 'ar-SA', state.settings.audioSpeed, () =>
-                          setSpeakingId(null)
+                          setSpeakingId(null),
+                          {
+                            role: 'arabic-male',
+                            preferredVoiceURI: state.settings.selectedArabicVoiceURI,
+                          }
                         );
                       }}
                       className={`flex h-10 w-10 items-center justify-center rounded-xl transition cursor-pointer ${
@@ -129,8 +133,15 @@ export const VocabularyScreen: React.FC<VocabularyScreenProps> = ({
                     type="button"
                     onClick={() => {
                       setSpeakingId(word.id);
-                      speakText(word.arabic, 'ar-SA', state.settings.audioSpeed, () =>
-                        setSpeakingId(null)
+                      speakText(
+                        word.arabic,
+                        'ar-SA',
+                        state.settings.audioSpeed,
+                        () => setSpeakingId(null),
+                        {
+                          role: 'arabic-male',
+                          preferredVoiceURI: state.settings.selectedArabicVoiceURI,
+                        }
                       );
                     }}
                     className="mt-2 block w-full text-right font-arabic text-4xl font-bold text-[#0F6B4B] cursor-pointer"

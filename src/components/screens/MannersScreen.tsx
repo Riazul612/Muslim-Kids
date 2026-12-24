@@ -63,7 +63,10 @@ export const MannersScreen: React.FC<MannersScreenProps> = ({
                   <button
                     type="button"
                     onClick={() =>
-                      speakText(lesson.arabicPhrase, 'ar-SA', state.settings.audioSpeed)
+                      speakText(lesson.arabicPhrase, 'ar-SA', state.settings.audioSpeed, undefined, {
+                        role: 'arabic-male',
+                        preferredVoiceURI: state.settings.selectedArabicVoiceURI,
+                      })
                     }
                     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E8F4EE] text-[#0F6B4B] hover:bg-[#D5ECDF] cursor-pointer"
                     aria-label={`Play Arabic phrase for ${lesson.titleEn}`}

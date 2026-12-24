@@ -41,8 +41,12 @@ export const StoriesScreen: React.FC<StoriesScreenProps> = ({
       }
       setSpeaking(true);
       const text = showEn ? `${page.headingEn}. ${page.textEn}` : `${page.headingBn}. ${page.textBn}`;
-      speakText(text, showEn ? 'en-US' : 'bn-BD', state.settings.audioSpeed, () =>
-        setSpeaking(false)
+      speakText(
+        text,
+        showEn ? 'en-US' : 'bn-BD',
+        Math.min(0.84, state.settings.audioSpeed + 0.06),
+        () => setSpeaking(false),
+        { role: 'story' }
       );
     };
 
