@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+:root {
+  --lm-canvas: #FBF8F1;
+  --lm-surface: #FFFFFF;
+  --lm-surface-soft: #F4EFE3;
+  --lm-border: #E6DEC9;
+  --lm-border-soft: #EFE9DA;
+  --lm-ink: #163026;
+  --lm-ink-muted: #4C665B;
+  --lm-emerald: #0F6B4B;
+  --lm-emerald-deep: #0B5239;
+  --lm-emerald-soft: #E8F4EE;
+  --lm-gold: #D99B26;
+  --lm-gold-deep: #9A6B10;
+  --lm-gold-soft: #FDF4DE;
+  --lm-sky-soft: #EBF5FA;
+  --lm-rose-soft: #FCEEEB;
+  --lm-font-scale: 1;
+}
+
+@layer base {
+  html {
+    background-color: var(--lm-canvas);
+    color: var(--lm-ink);
+    font-family: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--lm-canvas);
+    color: var(--lm-ink);
+    font-size: calc(15px * var(--lm-font-scale));
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Outfit', 'Hind Siliguri', system-ui, sans-serif;
+    text-wrap: balance;
+  }
+}
+
+.font-arabic {
+  font-family: 'Amiri', 'Traditional Arabic', serif;
+  line-height: 2.05;
+  direction: rtl;
+}
+
+.font-bengali {
+  font-family: 'Hind Siliguri', system-ui, sans-serif;
+  line-height: 1.65;
+}
+
+.arabic-display-lg {
+  font-family: 'Amiri', serif;
+  font-size: calc(2.15rem * var(--lm-font-scale));
+  line-height: 2.15;
+  direction: rtl;
+  font-weight: 700;
+}
+
+.arabic-display-md {
+  font-family: 'Amiri', serif;
+  font-size: calc(1.65rem * var(--lm-font-scale));
+  line-height: 2.05;
+  direction: rtl;
+  font-weight: 700;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Soft Islamic geometric lattice pattern used sparingly in hero/card accents */
+.islamic-lattice {
+  background-image:
+    radial-gradient(circle at 20px 20px, rgba(15, 107, 75, 0.055) 2px, transparent 2px),
+    radial-gradient(circle at 0px 0px, rgba(217, 155, 38, 0.06) 1.5px, transparent 1.5px);
+  background-size: 40px 40px;
+}
+
+.surface-card {
+  background-color: var(--lm-surface);
+  border: 1px solid var(--lm-border-soft);
+  box-shadow: 0 2px 10px -2px rgba(22, 48, 38, 0.05);
+}
+
+.surface-card-interactive {
+  background-color: var(--lm-surface);
+  border: 1px solid var(--lm-border-soft);
+  box-shadow: 0 3px 12px -4px rgba(22, 48, 38, 0.07);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease;
+}
+
+.surface-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: #CFC3A8;
+  box-shadow: 0 8px 20px -6px rgba(22, 48, 38, 0.11);
+}
+
+.surface-card-interactive:active {
+  transform: scale(0.985);
+}
+
+@keyframes gentlePop {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-gentle-pop {
+  animation: gentlePop 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes starBurst {
+  0% {
+    transform: scale(0.6) rotate(-12deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.15) rotate(6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.animate-star-burst {
+  animation: starBurst 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-gentle-pop,
+  .animate-star-burst,
+  .surface-card-interactive {
+    animation: none !important;
+    transition: none !important;
+  }
+}

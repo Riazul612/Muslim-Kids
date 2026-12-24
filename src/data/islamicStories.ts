@@ -1,0 +1,143 @@
+import { IslamicStory } from '../types';
+
+export const HERO_IMAGE = '/src/assets/images/hero_kids_welcome_1798111069560.jpg';
+export const WUDU_IMAGE = '/src/assets/images/wudu_kids_garden_1798111072191.jpg';
+
+export const ISLAMIC_STORIES: IslamicStory[] = [
+  {
+    id: 'sulaiman-and-ant',
+    titleEn: 'Prophet Sulaiman & the Tiny Ant',
+    titleBn: 'নবী সুলাইমান (আ.) ও ছোট্ট পিঁপড়া',
+    subtitleEn: 'How a great king smiled with kindness at the smallest creature',
+    ageRange: '3–10 yrs',
+    readTime: '3 min read',
+    image: '/src/assets/images/story_prophet_ant_1798111069576.jpg',
+    imageAlt: 'Sunlit green valley with smiling ants lined up near a cozy anthill',
+    moralEn: 'No matter how big or strong we grow, we should always care for tiny creatures and thank Allah.',
+    moralBn: 'আমরা যত বড় বা শক্তিশালীই হই না কেন, সবসময় ছোট্ট প্রাণীদের প্রতি দয়ালু হতে হবে এবং আল্লাহর শুকরিয়া আদায় করতে হবে।',
+    sourceNote: 'Inspired by Surah An-Naml 27:18–19',
+    pages: [
+      {
+        headingEn: 'A Peaceful Valley',
+        headingBn: 'একটি শান্ত উপত্যকা',
+        textEn: 'Long ago, Prophet Sulaiman (alayhis salam) was a wise and grateful prophet-king. Allah gave him a special gift: he could understand the speech of birds and animals.',
+        textBn: 'অনেক আগে নবী সুলাইমান (আ.) ছিলেন একজন জ্ঞানী ও কৃতজ্ঞ নবী ও বাদশাহ। আল্লাহ তাঁকে এক বিশেষ ক্ষমতা দিয়েছিলেন—তিনি পাখি ও পশুপাখির ভাষা বুঝতে পারতেন।',
+      },
+      {
+        headingEn: 'The Careful Little Ant',
+        headingBn: 'সচেতন ছোট্ট পিঁপড়া',
+        textEn: 'One sunny day, Sulaiman’s army marched near a green valley. A wise little ant called out to her friends: “O ants! Go inside your homes quickly so that Sulaiman’s soldiers do not accidentally step on you!”',
+        textBn: 'এক রৌদ্রোজ্জ্বল দিনে সুলাইমান (আ.)-এর বাহিনী একটি সবুজ উপত্যকার পাশ দিয়ে যাচ্ছিল। তখন একটি বুদ্ধিমান ছোট্ট পিঁপড়া তার বন্ধুদের ডেকে বলল: “হে পিঁপড়ারা! তাড়াতাড়ি তোমাদের বাসায় ঢুকে পড়ো, যাতে সৈন্যরা অজান্তে তোমাদের পিষে না ফেলে!”',
+      },
+      {
+        headingEn: 'A Smile & A Prayer of Thanks',
+        headingBn: 'মুচকি হাসি ও কৃতজ্ঞতার দোয়া',
+        textEn: 'Prophet Sulaiman heard the tiny ant’s voice and smiled gently. He did not boast about his mighty kingdom. Instead, he raised his hands and thanked Allah for His blessings.',
+        textBn: 'নবী সুলাইমান (আ.) সেই ছোট্ট পিঁপড়ার কথা শুনে মৃদু হাসলেন। তিনি নিজের বিশাল রাজত্ব নিয়ে গর্ব করেননি। বরং তিনি আল্লাহর কাছে কৃতজ্ঞতা জানিয়ে দোয়া করলেন।',
+        arabicPhrase: 'رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ',
+      },
+    ],
+  },
+  {
+    id: 'kindness-to-animals',
+    titleEn: 'A Cup of Water for Mercy',
+    titleBn: 'এক বাটি পানি ও দয়ার শিক্ষা',
+    subtitleEn: 'A timeless lesson on kindness to every thirsty creature',
+    ageRange: '3–12 yrs',
+    readTime: '3 min read',
+    image: '/src/assets/images/story_kindness_cat_1798111071358.jpg',
+    imageAlt: 'A kind young Muslim boy offering cool water in a bowl to a friendly cat beside an arched doorway',
+    moralEn: 'Every act of kindness to a living creature brings mercy and reward from Allah.',
+    moralBn: 'যেকোনো জীবন্ত প্রাণীর প্রতি দয়া দেখালে আল্লাহ তাআলা খুশি হন এবং অনেক সওয়াব দান করেন।',
+    sourceNote: 'Based on authentic teachings in Sahih al-Bukhari 2363 & Sahih Muslim 2244',
+    pages: [
+      {
+        headingEn: 'A Warm Afternoon',
+        headingBn: 'একটি উষ্ণ দুপুর',
+        textEn: 'In Islam, we are taught that Allah loves hearts filled with mercy. Our beloved Prophet Muhammad ﷺ reminded us that kindness is not only for people — it is for animals, birds, and plants too.',
+        textBn: 'ইসলাম আমাদের শেখায় যে আল্লাহ দয়ালু হৃদয়কে ভালোবাসেন। আমাদের প্রিয় নবী মুহাম্মদ ﷺ বলেছেন, দয়া কেবল মানুষের জন্যই নয়—পশুপাখি ও গাছপালার প্রতিও দেখাতে হবে।',
+      },
+      {
+        headingEn: 'Sharing Cool Water',
+        headingBn: 'ঠান্ডা পানি ভাগ করে নেওয়া',
+        textEn: 'When a traveler once saw a very thirsty dog panting near a well, he climbed down, filled his leather shoe with fresh water, and gave the animal a drink. Allah appreciated his mercy and forgave him.',
+        textBn: 'একবার এক মুসাফির কূপের পাশে একটি ভীষণ তৃষ্ণার্ত প্রাণীকে দেখতে পেলেন। তিনি নিজে কূপে নেমে কষ্ট করে পানি তুলে এনে তাকে পান করালেন। আল্লাহ তাঁর এই দয়ার কাজে অত্যন্ত খুশি হলেন এবং তাঁকে ক্ষমা করে দিলেন।',
+      },
+      {
+        headingEn: 'Little Hands, Big Mercy',
+        headingBn: 'ছোট্ট হাত, বড় দয়া',
+        textEn: 'Even today, when a Little Muslim places a clean bowl of water for a cat or crumbs for birds outside the window, Allah sees that gentle heart and rewards every drop of kindness.',
+        textBn: 'আজও যখন কোনো ছোট্ট মুসলিম একটি বিড়ালের জন্য পরিষ্কার বাটিতে পানি দেয় অথবা পাখিদের জন্য খাবার রাখে, আল্লাহ সেই কোমল হৃদয় দেখেন এবং প্রতিটি দয়ার কাজের প্রতিদান দেন।',
+        arabicPhrase: 'ارْحَمُوا مَنْ فِي الْأَرْضِ يَرْحَمْكُمْ مَنْ فِي السَّمَاءِ',
+      },
+    ],
+  },
+  {
+    id: 'nuh-and-trust',
+    titleEn: 'Prophet Nuh & the Great Ark',
+    titleBn: 'নবী নূহ (আ.) ও বিশাল নৌকা',
+    subtitleEn: 'A story of patience, hard work, and trusting Allah',
+    ageRange: '4–12 yrs',
+    readTime: '4 min read',
+    image: '/src/assets/images/story_noah_ark_1798111071433.jpg',
+    imageAlt: 'Grand handcrafted wooden boat resting safely on gentle turquoise waves under a rainbow',
+    moralEn: 'When we obey Allah with patience and trust Him completely, He always keeps us safe.',
+    moralBn: 'আমরা যখন ধৈর্য ধরে আল্লাহর কথা মানি এবং তাঁর ওপর পুরোপুরি ভরসা করি, তিনি আমাদের রক্ষা করেন।',
+    sourceNote: 'Inspired by Surah Hud 11:36–44 & Surah Nuh',
+    pages: [
+      {
+        headingEn: 'Patience Every Day',
+        headingBn: 'প্রতিদিনের ধৈর্য',
+        textEn: 'Prophet Nuh (alayhis salam) called his people gently to worship Allah alone for many, many years. Even when people did not listen, Nuh stayed patient and kept asking Allah for guidance.',
+        textBn: 'নবী নূহ (আ.) বহু বছর ধরে তাঁর জাতিকে ভালোবেসে একমাত্র আল্লাহর ইবাদত করার ডাক দিয়েছিলেন। মানুষ কথা না শুনলেও তিনি ধৈর্য হারাননি এবং আল্লাহর কাছে সাহায্য চেয়েছেন।',
+      },
+      {
+        headingEn: 'Building with Faith',
+        headingBn: 'বিশ্বাস নিয়ে নির্মাণ',
+        textEn: 'Allah commanded Nuh to build a strong wooden ark. People wondered why he built a ship on dry land, but Nuh obeyed Allah calmly, plank by plank, saying “Bismillah.”',
+        textBn: 'আল্লাহ নূহ (আ.)-কে একটি মজবুত কাঠের নৌকা তৈরি করতে নির্দেশ দিলেন। সবাই অবাক হয়েছিল শুকনো মাটিতে কেন নৌকা বানানো হচ্ছে, কিন্তু তিনি আল্লাহর আদেশে শান্তভাবে কাজ করে গেলেন।',
+      },
+      {
+        headingEn: 'Calm After the Rain',
+        headingBn: 'বৃষ্টির পর শান্তি',
+        textEn: 'When the heavy rains came, Allah kept Nuh, the believers, and pairs of animals safe upon the gentle waves. Soon the clouds cleared, the rainbow shone brightly, and they thanked Allah for peace.',
+        textBn: 'যখন প্রবল বৃষ্টি নামল, আল্লাহ নূহ (আ.), বিশ্বাসীগণ এবং জোড়ায় জোড়ায় প্রাণীদের নিরাপদে রাখলেন। বৃষ্টি থেমে গেলে রোদ ও রংধনু উঠল, আর সবাই আল্লাহর শুকরিয়া আদায় করল।',
+        arabicPhrase: 'الْحَمْدُ لِلَّهِ الَّذِي نَجَّانَا',
+      },
+    ],
+  },
+  {
+    id: 'honest-girl-and-milk',
+    titleEn: 'The Honest Lantern',
+    titleBn: 'সত্যবাদী মেয়ে ও আলোর লণ্ঠন',
+    subtitleEn: 'Choosing honesty even when no one else is watching',
+    ageRange: '4–12 yrs',
+    readTime: '3 min read',
+    image: '/src/assets/images/story_honesty_lantern_1798111072943.jpg',
+    imageAlt: 'Cozy courtyard kitchen illuminated by a warm brass lantern with milk pitchers and dates',
+    moralEn: 'Allah always sees us — true honesty shines brighter than any lantern.',
+    moralBn: 'আল্লাহ সবসময় আমাদের দেখেন—সততার আলো যেকোনো প্রদীপের চেয়েও উজ্জ্বল।',
+    sourceNote: 'Famous historical Islamic account remembered during the caliphate of Umar ibn al-Khattab (RA)',
+    pages: [
+      {
+        headingEn: 'A Quiet Evening',
+        headingBn: 'একটি শান্ত সন্ধ্যা',
+        textEn: 'Under the soft glow of a brass lantern, a mother and her young daughter prepared jugs of fresh milk for the morning market. The mother suggested mixing a little water into the milk so they could sell more.',
+        textBn: 'লণ্ঠনের মৃদু আলোয় এক মা ও তাঁর মেয়ে সকালের বাজারের জন্য তাজা দুধ প্রস্তুত করছিলেন। মা প্রস্তাব দিলেন, দুধে সামান্য পানি মেশালে বেশি বিক্রি করা যাবে।',
+      },
+      {
+        headingEn: 'Remembering Who Sees Us',
+        headingBn: 'যিনি সব দেখেন তাঁকে স্মরণ',
+        textEn: 'The honest daughter replied softly: “Mother, if the leader of the city does not see us right now, Allah always sees us! We should never cheat anyone.”',
+        textBn: 'সৎ মেয়েটি বিনয়ের সাথে বলল: “মা, শহরের শাসক এখন আমাদের না দেখলেও আল্লাহ তো সবসময় আমাদের দেখছেন! আমাদের কখনো কারো সাথে প্রতারণা করা উচিত নয়।”',
+      },
+      {
+        headingEn: 'A Reward for Truthfulness',
+        headingBn: 'সত্যবাদিতার পুরস্কার',
+        textEn: 'Her mother smiled and agreed, leaving the milk completely pure. When we speak the truth and stay honest in secret, Allah fills our lives with barakah (blessing) and peace.',
+        textBn: 'তাঁর মা হেসে একমত হলেন এবং দুধ সম্পূর্ণ খাঁটি রাখলেন। আমরা যখন গোপনেও সত্য ও সৎ থাকি, আল্লাহ আমাদের জীবনে বরকত ও শান্তি দান করেন।',
+        arabicPhrase: 'عَلَيْكُمْ بِالصِّدْقِ',
+      },
+    ],
+  },
+];

@@ -1,0 +1,6 @@
+{
+  "name": "Little Muslim",
+  "description": "Learn Islam with Joy — a playful, offline-ready Islamic learning app for children aged 3–12 in Arabic with full Harakat, Bengali, and English.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
