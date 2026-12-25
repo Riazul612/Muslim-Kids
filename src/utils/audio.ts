@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core';
+import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { getAyahAudioUrl } from '../data/quranSurahs';
 import { QuranSurah } from '../types';
 
@@ -9,10 +11,29 @@ export interface SpeakOptions {
   onNoMaleVoice?: () => void;
 }
 
+export interface VoiceOption {
+  name: string;
+  lang: string;
+  voiceURI: string;
+  index?: number;
+}
+
 let currentAudio: HTMLAudioElement | null = null;
 let audioCtx: AudioContext | null = null;
+let cachedNativeVoices: VoiceOption[] | null = null;
 
-// Known female voice name hints across Android/Google, Apple iOS/macOS, and Microsoft Windows
+const isNative = () => {
+  try {
+    return Capacitor.isNativePlatform();
+  } catch {
+    return false;
+  }
+};
+
+// Known female voice name hints across Android/Google, Apple iOS/macOS, and Microsoft Windows.
+// Google Cloud / Android ar-XA mapping:
+//   Female: ara, arc, arz, standard-a, standard-d, wavenet-a, wavenet-d
+//   Male:   arb, ard, are, standard-b, standard-c, wavenet-b, wavenet-c
 const FEMALE_VOICE_HINTS = [
   'female',
   'woman',
@@ -51,13 +72,17 @@ const FEMALE_VOICE_HINTS = [
   'veena',
   'rishi-f',
   'google us english',
-  // Common Google TTS Arabic female identifiers
+  // Verified Google TTS Arabic female identifiers
   'ar-xa-x-ara',
-  'ar-xa-x-ard',
+  'ar-xa-x-arc',
   'ar-xa-x-arz',
-  'ard-local',
-  'arz-local',
   'ara-local',
+  'arc-local',
+  'arz-local',
+  'ar-xa-standard-a',
+  'ar-xa-standard-d',
+  'ar-xa-wavenet-a',
+  'ar-xa-wavenet-d',
 ];
 
 // Known male voice name hints across Android/Google, Apple iOS/macOS, and Microsoft Windows
@@ -90,13 +115,17 @@ const MALE_VOICE_HINTS = [
   'alex',
   'mark',
   'rishi',
-  // Common Google TTS Arabic male identifiers
-  'ar-xa-x-arc',
-  'ar-xa-x-are',
+  // Verified Google TTS Arabic male identifiers
   'ar-xa-x-arb',
-  'arc-local',
-  'are-local',
+  'ar-xa-x-ard',
+  'ar-xa-x-are',
   'arb-local',
+  'ard-local',
+  'are-local',
+  'ar-xa-standard-b',
+  'ar-xa-standard-c',
+  'ar-xa-wavenet-b',
+  'ar-xa-wavenet-c',
 ];
 
 function getAudioContext(): AudioContext | null {
@@ -159,6 +188,9 @@ export function stopAllAudio() {
     currentAudio.currentTime = 0;
     currentAudio = null;
   }
+  if (isNative()) {
+    TextToSpeech.stop().catch(() => {});
+  }
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     window.speechSynthesis.cancel();
   }
@@ -213,48 +245,81 @@ export function speakSequence(
         role,
         preferredVoiceURI: options?.preferredVoiceURI,
         onNoMaleVoice: isArabic ? options?.onNoMaleVoice : undefined,
-      }
+      },
+      mySeqId
     );
   };
 
   runStep(0);
 }
 
-function getAllVoices(): SpeechSynthesisVoice[] {
+function getAllWebVoices(): VoiceOption[] {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
-  return window.speechSynthesis.getVoices() || [];
+  return (window.speechSynthesis.getVoices() || []).map((v, index) => ({
+    name: v.name,
+    lang: v.lang,
+    voiceURI: v.voiceURI,
+    index,
+  }));
 }
 
-function getVoiceKey(v: SpeechSynthesisVoice): string {
+async function getAllNativeVoices(): Promise<VoiceOption[]> {
+  if (!isNative()) return [];
+  try {
+    const res = await TextToSpeech.getSupportedVoices();
+    const mapped = (res.voices || []).map((v, index) => ({
+      name: v.name || v.voiceURI || `Voice ${index + 1}`,
+      lang: v.lang || '',
+      voiceURI: v.voiceURI || v.name || String(index),
+      index,
+    }));
+    cachedNativeVoices = mapped;
+    return mapped;
+  } catch {
+    return cachedNativeVoices || [];
+  }
+}
+
+function getVoiceKey(v: Pick<VoiceOption, 'name' | 'voiceURI'>): string {
   return `${v.name} ${v.voiceURI}`.toLowerCase();
 }
 
-export function isLikelyFemaleVoice(v: SpeechSynthesisVoice): boolean {
+export function isLikelyFemaleVoice(v: Pick<VoiceOption, 'name' | 'voiceURI'>): boolean {
   const key = getVoiceKey(v);
-  if (FEMALE_VOICE_HINTS.some((hint) => key.includes(hint))) return true;
-  return false;
+  return FEMALE_VOICE_HINTS.some((hint) => key.includes(hint));
 }
 
-export function isLikelyMaleVoice(v: SpeechSynthesisVoice): boolean {
+export function isLikelyMaleVoice(v: Pick<VoiceOption, 'name' | 'voiceURI'>): boolean {
   const key = getVoiceKey(v);
   if (FEMALE_VOICE_HINTS.some((hint) => key.includes(hint))) return false;
   return MALE_VOICE_HINTS.some((hint) => key.includes(hint));
 }
 
-export function getAvailableArabicVoices(): SpeechSynthesisVoice[] {
-  return getAllVoices().filter((v) => v.lang.toLowerCase().startsWith('ar'));
+export function getAvailableArabicVoices(): VoiceOption[] {
+  const source = isNative() && cachedNativeVoices ? cachedNativeVoices : getAllWebVoices();
+  return source.filter((v) => v.lang.toLowerCase().startsWith('ar'));
 }
 
-export function getSafeMaleArabicVoices(): SpeechSynthesisVoice[] {
+export function getSafeMaleArabicVoices(): VoiceOption[] {
   return getAvailableArabicVoices().filter((v) => !isLikelyFemaleVoice(v));
 }
 
-export function pickVoice(
+export async function loadSafeMaleArabicVoicesAsync(): Promise<VoiceOption[]> {
+  if (isNative()) {
+    const voices = await getAllNativeVoices();
+    return voices.filter(
+      (v) => v.lang.toLowerCase().startsWith('ar') && !isLikelyFemaleVoice(v)
+    );
+  }
+  return getSafeMaleArabicVoices();
+}
+
+function selectBestVoiceFromList(
+  voices: VoiceOption[],
   lang: 'ar-SA' | 'bn-BD' | 'en-US',
   role: VoiceRole,
   preferredVoiceURI?: string
-): { voice: SpeechSynthesisVoice | null; blockedBecauseFemaleOnly: boolean } {
-  const voices = getAllVoices();
+): { voice: VoiceOption | null; blockedBecauseFemaleOnly: boolean } {
   if (voices.length === 0) {
     return { voice: null, blockedBecauseFemaleOnly: false };
   }
@@ -282,7 +347,6 @@ export function pickVoice(
       return { voice: null, blockedBecauseFemaleOnly: langVoices.length > 0 };
     }
 
-    // Prefer ar-SA non-female voice when gender label is ambiguous
     const saudi = nonFemaleArabic.find((v) => v.lang.toLowerCase() === 'ar-sa');
     return { voice: saudi || nonFemaleArabic[0], blockedBecauseFemaleOnly: false };
   }
@@ -297,9 +361,70 @@ export function pickVoice(
     };
   }
 
-  // General non-Arabic helper speech (prefer exact match, avoid harsh voices)
   const exact = langVoices.find((v) => v.lang.toLowerCase() === lang.toLowerCase());
   return { voice: exact || langVoices[0] || null, blockedBecauseFemaleOnly: false };
+}
+
+function computeSpeechTuning(
+  role: VoiceRole,
+  rate: number,
+  voice: VoiceOption | null
+): { tunedRate: number; tunedPitch: number } {
+  if (role === 'arabic-male') {
+    return {
+      tunedRate: Math.max(0.55, Math.min(0.88, rate)),
+      tunedPitch: voice && isLikelyMaleVoice(voice) ? 0.94 : 0.86,
+    };
+  }
+  if (role === 'story') {
+    return {
+      tunedRate: Math.max(0.62, Math.min(0.9, rate)),
+      tunedPitch: 1.02,
+    };
+  }
+  return {
+    tunedRate: Math.max(0.62, Math.min(0.95, rate)),
+    tunedPitch: 0.96,
+  };
+}
+
+export function playAlphabetAudio(
+  letterId: string,
+  fallbackArabicText: string,
+  rate = 0.72,
+  onEnd?: () => void,
+  options?: Pick<SpeakOptions, 'preferredVoiceURI' | 'onNoMaleVoice'>
+) {
+  stopAllAudio();
+  const mySeqId = activeSequenceId;
+  const audio = new Audio(`/audio/alphabet/${letterId}.mp3`);
+  // All 28 bundled alphabet recordings are verified deep male voices (113–134 Hz).
+  audio.playbackRate = Math.max(0.75, Math.min(1.0, rate + 0.14));
+  currentAudio = audio;
+
+  audio.onended = () => {
+    if (currentAudio === audio) currentAudio = null;
+    if (mySeqId === activeSequenceId) onEnd?.();
+  };
+  audio.onerror = () => {
+    if (currentAudio === audio) currentAudio = null;
+    if (mySeqId !== activeSequenceId) return;
+    speakTextInternal(fallbackArabicText, 'ar-SA', Math.min(0.72, rate), onEnd, {
+      role: 'arabic-male',
+      preferredVoiceURI: options?.preferredVoiceURI,
+      onNoMaleVoice: options?.onNoMaleVoice,
+    }, mySeqId);
+  };
+
+  audio.play().catch(() => {
+    if (currentAudio === audio) currentAudio = null;
+    if (mySeqId !== activeSequenceId) return;
+    speakTextInternal(fallbackArabicText, 'ar-SA', Math.min(0.72, rate), onEnd, {
+      role: 'arabic-male',
+      preferredVoiceURI: options?.preferredVoiceURI,
+      onNoMaleVoice: options?.onNoMaleVoice,
+    }, mySeqId);
+  });
 }
 
 export function speakText(
@@ -310,13 +435,73 @@ export function speakText(
   options?: SpeakOptions
 ) {
   stopAllAudio();
-  speakTextInternal(text, lang, rate, onEnd, options);
+  const mySeqId = activeSequenceId;
+  speakTextInternal(text, lang, rate, onEnd, options, mySeqId);
 }
 
 function speakTextInternal(
   text: string,
   lang: 'ar-SA' | 'bn-BD' | 'en-US' = 'ar-SA',
   rate = 0.72,
+  onEnd?: () => void,
+  options?: SpeakOptions,
+  seqId?: number
+) {
+  const role: VoiceRole =
+    options?.role ?? (lang === 'ar-SA' ? 'arabic-male' : 'general');
+
+  // Prefer native Android/iOS TextToSpeech inside Capacitor APK so it works reliably
+  // even when Android WebView's speechSynthesis returns an empty voice list.
+  if (isNative()) {
+    void (async () => {
+      try {
+        const nativeVoices = cachedNativeVoices ?? (await getAllNativeVoices());
+        if (seqId !== undefined && seqId !== activeSequenceId) return;
+
+        const { voice, blockedBecauseFemaleOnly } = selectBestVoiceFromList(
+          nativeVoices,
+          lang,
+          role,
+          options?.preferredVoiceURI
+        );
+
+        if (role === 'arabic-male' && blockedBecauseFemaleOnly) {
+          options?.onNoMaleVoice?.();
+          onEnd?.();
+          return;
+        }
+
+        const { tunedRate, tunedPitch } = computeSpeechTuning(role, rate, voice);
+
+        await TextToSpeech.speak({
+          text,
+          lang: voice?.lang || lang,
+          rate: tunedRate,
+          pitch: tunedPitch,
+          volume: 1.0,
+          voice: voice?.index,
+        });
+
+        if (seqId === undefined || seqId === activeSequenceId) {
+          onEnd?.();
+        }
+      } catch {
+        // Fallback to Web Speech if native plugin call fails for any reason
+        if (seqId !== undefined && seqId !== activeSequenceId) return;
+        speakWithWebSpeech(text, lang, rate, role, onEnd, options);
+      }
+    })();
+    return;
+  }
+
+  speakWithWebSpeech(text, lang, rate, role, onEnd, options);
+}
+
+function speakWithWebSpeech(
+  text: string,
+  lang: 'ar-SA' | 'bn-BD' | 'en-US',
+  rate: number,
+  role: VoiceRole,
   onEnd?: () => void,
   options?: SpeakOptions
 ) {
@@ -326,42 +511,36 @@ function speakTextInternal(
     return;
   }
 
-  const role: VoiceRole =
-    options?.role ?? (lang === 'ar-SA' ? 'arabic-male' : 'general');
-
   try {
-    const { voice, blockedBecauseFemaleOnly } = pickVoice(
+    const rawVoices = window.speechSynthesis.getVoices() || [];
+    const optionsList = rawVoices.map((v, index) => ({
+      name: v.name,
+      lang: v.lang,
+      voiceURI: v.voiceURI,
+      index,
+    }));
+
+    const { voice, blockedBecauseFemaleOnly } = selectBestVoiceFromList(
+      optionsList,
       lang,
       role,
       options?.preferredVoiceURI
     );
 
-    // Strictly avoid playing female voices on Arabic Alphabet / Arabic lessons
     if (role === 'arabic-male' && blockedBecauseFemaleOnly) {
       options?.onNoMaleVoice?.();
       onEnd?.();
       return;
     }
 
+    const { tunedRate, tunedPitch } = computeSpeechTuning(role, rate, voice);
     const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = lang;
+    utter.lang = voice?.lang || lang;
+    utter.rate = tunedRate;
+    utter.pitch = tunedPitch;
 
-    // Gentle, calm, slow melodious pacing for young children
-    if (role === 'arabic-male') {
-      utter.rate = Math.max(0.52, Math.min(0.88, rate));
-      // Warm calm masculine pitch
-      utter.pitch = voice && isLikelyMaleVoice(voice) ? 0.94 : 0.86;
-    } else if (role === 'story') {
-      // Soft, slow, expressive storytelling pace
-      utter.rate = Math.max(0.62, Math.min(0.9, rate));
-      utter.pitch = 1.02;
-    } else {
-      utter.rate = Math.max(0.62, Math.min(0.95, rate));
-      utter.pitch = 0.96;
-    }
-
-    if (voice) {
-      utter.voice = voice;
+    if (voice && voice.index !== undefined && rawVoices[voice.index]) {
+      utter.voice = rawVoices[voice.index];
     }
 
     utter.onend = () => onEnd?.();

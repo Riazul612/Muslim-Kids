@@ -4,9 +4,10 @@ import { QURAN_SURAHS } from '../../data/quranSurahs';
 import { FontScale, LanguageMode, ProgressState } from '../../types';
 import {
   cacheSurahOffline,
-  getSafeMaleArabicVoices,
+  loadSafeMaleArabicVoicesAsync,
   playChime,
   speakText,
+  VoiceOption,
 } from '../../utils/audio';
 import { PWAInstallButton } from '../PWAInstallButton';
 
@@ -23,20 +24,26 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 }) => {
   const [cachingAll, setCachingAll] = useState(false);
   const [cacheMessage, setCacheMessage] = useState<string | null>(null);
-  const [maleVoices, setMaleVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [maleVoices, setMaleVoices] = useState<VoiceOption[]>([]);
   const [voiceWarning, setVoiceWarning] = useState(false);
 
   useEffect(() => {
-    const loadVoices = () => {
-      setMaleVoices(getSafeMaleArabicVoices());
+    let active = true;
+    const loadVoices = async () => {
+      const list = await loadSafeMaleArabicVoicesAsync();
+      if (active) setMaleVoices(list);
     };
-    loadVoices();
+    void loadVoices();
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.addEventListener('voiceschanged', loadVoices);
       return () => {
+        active = false;
         window.speechSynthesis.removeEventListener('voiceschanged', loadVoices);
       };
     }
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleDownloadAll = async () => {
@@ -210,7 +217,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
           {voiceWarning && (
             <p className="rounded-xl bg-[#FDF4DE] border border-[#EAD59D] px-3.5 py-2.5 text-xs font-medium text-[#7A530B]">
-              এই ডিভাইসে শুধু মেয়েদের আরবি ভয়েস ইনস্টল করা আছে, তাই সেটি বন্ধ রাখা হয়েছে। আপনার ফোনের Settings → System → Text-to-Speech থেকে Arabic Male Voice ডাউনলোড করে নিলে পুরুষের সুললিত কণ্ঠ শোনা যাবে।
+              এই ডিভাইসে শুধু মেয়েদের আরবি TTS ভয়েস দেখা যাচ্ছে, তাই সেটি বন্ধ রাখা হয়েছে। তবে ২৮টি মূল আরবি হরফে বিল্ট-ইন পুরুষ কণ্ঠ MP3 এবং কুরআনে ক্বারী মিশারী রাশিদ আল-আফাসির তিলাওয়াত কোনো সেটিং ছাড়াই চলবে।
             </p>
           )}
         </div>
@@ -284,7 +291,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               <strong className="text-[#163026]">Daily Duas & Manners Hadith References:</strong> Cross-checked with <span className="font-semibold text-[#0F6B4B]">Sunnah.com</span> — Sahih al-Bukhari (5376, 6224, 6312, 6324), Sahih Muslim (54, 223, 713, 2607), Jami‘ at-Tirmidhi (3458), and Sunan Abi Dawud (4023, 5095).
             </p>
             <p>
-              <strong className="text-[#163026]">Voice Policy:</strong> Arabic alphabet, Duas, Quran fallback, Salah recitations, and vocabulary strictly block female voices and speak slowly and gently in a male voice. Stories allow warm storytelling narration.
+              <strong className="text-[#163026]">Voice Policy:</strong> All 28 Arabic alphabet letters use built-in offline male voice recordings (no internet or TTS needed). Duas, Quran fallback, Salah recitations, and vocabulary strictly block known female voices and use native Android Text-to-Speech on mobile. Stories allow warm storytelling narration.
             </p>
             <p>
               No advertisements, no external social media links, no chat, and no personal data sent to any server.

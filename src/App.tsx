@@ -161,8 +161,9 @@ export default function App() {
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Mobile & Desktop Compact Header (height 56px on mobile) */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-[#EAE2CF] bg-[#FBF8F1]/92 px-4 backdrop-blur-md sm:px-6 lg:h-16">
+        {/* Mobile & Desktop Compact Header (respects Android/iOS status bar safe area) */}
+        <header className="sticky top-0 z-30 border-b border-[#EAE2CF] bg-[#FBF8F1]/95 px-4 pt-[env(safe-area-inset-top,0px)] backdrop-blur-md sm:px-6">
+          <div className="flex h-14 w-full items-center justify-between gap-4 lg:h-16">
           <div className="flex min-w-0 items-center gap-2.5">
             {screen !== 'home' ? (
               <button
@@ -204,10 +205,11 @@ export default function App() {
               Parents
             </button>
           </div>
+          </div>
         </header>
 
         {/* Scrollable Content */}
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-24 sm:px-6 sm:py-6 lg:pb-10">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))] sm:px-6 sm:py-6 lg:pb-10">
           {screen === 'home' && (
             <HomeScreen
               state={state}
@@ -288,8 +290,8 @@ export default function App() {
         </main>
       </div>
 
-      {/* Mobile Fixed Bottom Tab Bar (56px-60px height, thumb zone friendly) */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 items-center border-t border-[#EAE2CF] bg-white/95 backdrop-blur-md pb-safe lg:hidden h-15">
+      {/* Mobile Fixed Bottom Tab Bar (respects Android/iOS navigation bar safe area) */}
+      <nav className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 items-stretch border-t border-[#EAE2CF] bg-white/95 backdrop-blur-md pb-[env(safe-area-inset-bottom,0px)] lg:hidden">
         {mobileTabs.map((tab) => {
           const active = tab.id === 'more' ? isMoreActive || showMoreSheet : screen === tab.id;
           return (
@@ -303,7 +305,7 @@ export default function App() {
                   navigate(tab.id);
                 }
               }}
-              className={`flex h-full min-h-[48px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition cursor-pointer ${
+              className={`flex min-h-[60px] flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-semibold transition cursor-pointer ${
                 active ? 'text-[#0F6B4B]' : 'text-[#5C7067]'
               }`}
             >
@@ -321,7 +323,7 @@ export default function App() {
           onClick={() => setShowMoreSheet(false)}
         >
           <div
-            className="w-full rounded-t-3xl bg-white px-5 pb-8 pt-3 shadow-2xl animate-gentle-pop"
+            className="w-full rounded-t-3xl bg-white px-5 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] pt-3 shadow-2xl animate-gentle-pop"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[#DFD5BC]" />

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { CheckCircle2, ChevronLeft, ChevronRight, Star, Volume2 } from 'lucide-react';
 import { ARABIC_ALPHABET } from '../../data/arabicAlphabet';
 import { ProgressState } from '../../types';
-import { playChime, speakText } from '../../utils/audio';
+import { playAlphabetAudio, playChime, speakText } from '../../utils/audio';
 
 interface AlphabetScreenProps {
   state: ProgressState;
@@ -50,6 +50,19 @@ export const AlphabetScreen: React.FC<AlphabetScreenProps> = ({
       ? `${current.dammaBn} (পেশ / দাম্মা)`
       : current.nameBn;
 
+  const handlePlayLetter = (letterId: string, fallbackArabic: string, key: string) => {
+    setNoMaleVoiceNotice(false);
+    setSpeakingKey(key);
+    const gentleLetterRate = Math.min(0.75, state.settings.audioSpeed);
+    playAlphabetAudio(letterId, fallbackArabic, gentleLetterRate, () => setSpeakingKey(null), {
+      preferredVoiceURI: state.settings.selectedArabicVoiceURI,
+      onNoMaleVoice: () => {
+        setSpeakingKey(null);
+        setNoMaleVoiceNotice(true);
+      },
+    });
+  };
+
   const handlePlay = (text: string, key: string) => {
     setNoMaleVoiceNotice(false);
     setSpeakingKey(key);
@@ -62,6 +75,14 @@ export const AlphabetScreen: React.FC<AlphabetScreenProps> = ({
         setNoMaleVoiceNotice(true);
       },
     });
+  };
+
+  const playCurrentMain = () => {
+    if (activeHarakat === 'letter') {
+      handlePlayLetter(current.id, current.letter, 'main');
+    } else {
+      handlePlay(displayedArabic, 'main');
+    }
   };
 
   const handleMarkLearned = () => {
@@ -104,7 +125,7 @@ export const AlphabetScreen: React.FC<AlphabetScreenProps> = ({
             <div className="my-6 flex flex-col items-center justify-center rounded-3xl bg-white p-6 border border-[#EFE9DA] text-center shadow-xs">
               <button
                 type="button"
-                onClick={() => handlePlay(displayedArabic, 'main')}
+                onClick={playCurrentMain}
                 className="font-arabic text-8xl sm:text-9xl font-bold text-[#0F6B4B] leading-tight transition hover:scale-105 active:scale-95 cursor-pointer"
                 aria-label={`Play sound for ${current.nameEn}`}
               >
@@ -126,7 +147,7 @@ export const AlphabetScreen: React.FC<AlphabetScreenProps> = ({
 
               <button
                 type="button"
-                onClick={() => handlePlay(displayedArabic, 'main')}
+                onClick={playCurrentMain}
                 className={`mt-5 inline-flex min-h-[46px] items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-bold transition cursor-pointer ${
                   speakingKey === 'main'
                     ? 'bg-[#D99B26] text-white'
@@ -139,7 +160,7 @@ export const AlphabetScreen: React.FC<AlphabetScreenProps> = ({
 
               {noMaleVoiceNotice && (
                 <p className="mt-3 max-w-xs text-xs font-medium leading-relaxed text-[#7A530B] bg-[#FDF4DE] border border-[#EAD59D] rounded-xl px-3 py-2">
-                  মেয়েদের কণ্ঠ বন্ধ রাখা হয়েছে। পুরুষের আরবি কণ্ঠ শুনতে Settings বা ফোনের Text-to-Speech সেটিংস থেকে Arabic Male voice সিলেক্ট করুন।
+                  ২৮টি মূল হরফেই বিল্ট-ইন পুরুষ কণ্ঠ রয়েছে। যবর/যের/পেশ ও উদাহরণ শব্দে পুরুষের আরবি কণ্ঠ শুনতে Settings থেকে Arabic Male voice সিলেক্ট করুন।
                 </p>
               )}
             </div>
@@ -159,7 +180,11 @@ export const AlphabetScreen: React.FC<AlphabetScreenProps> = ({
                   type="button"
                   onClick={() => {
                     setActiveHarakat(h.id);
-                    handlePlay(h.ar, h.id);
+                    if (h.id === 'letter') {
+                      handlePlayLetter(current.id, current.letter, h.id);
+                    } else {
+                      handlePlay(h.ar, h.id);
+                    }
                   }}
                   className={`flex flex-col items-center justify-center rounded-2xl border py-2.5 px-1 transition cursor-pointer min-h-[70px] ${
                     activeHarakat === h.id
@@ -262,7 +287,7 @@ export const AlphabetScreen: React.FC<AlphabetScreenProps> = ({
                   onClick={() => {
                     setSelectedIndex(idx);
                     setActiveHarakat('letter');
-                    handlePlay(item.letter, item.id);
+                    handlePlayLetter(item.id, item.letter, item.id);
                   }}
                   className={`relative flex flex-col items-center justify-center rounded-2xl border p-2.5 min-h-[76px] transition cursor-pointer active:scale-95 ${
                     selected
